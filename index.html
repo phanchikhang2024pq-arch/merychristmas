@@ -1,0 +1,1408 @@
+# merychristmas
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáng Sinh An Lành — Kim Ngân</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Dancing+Script:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% 18%, rgba(36, 224, 172, 0.2), transparent 65%),
+        radial-gradient(ellipse 65% 38% at 75% 15%, rgba(128, 92, 255, 0.14), transparent 60%),
+        linear-gradient(180deg, #040917 0%, #071630 34%, #0e2954 70%, #09152d 100%);
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f4f9ff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Nền cực quang CSS dự phòng để luôn hiển thị đẹp ngay khi mở trang */
+    .css-aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 24% at 35% 20%, rgba(45, 232, 180, 0.16), transparent 70%),
+        radial-gradient(ellipse 60% 20% at 70% 16%, rgba(80, 195, 255, 0.14), transparent 70%),
+        radial-gradient(ellipse 55% 18% at 52% 24%, rgba(138, 95, 255, 0.11), transparent 70%);
+      animation: auroraPulse 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraPulse {
+      0% { opacity: 0.72; transform: translateX(-2%) scaleY(0.96); }
+      100% { opacity: 1; transform: translateX(2%) scaleY(1.06); }
+    }
+
+    /* Canvas chính: trời sao, cực quang, núi low-poly, cây thông 3D, hộp quà, tuyết & chữ Kim Ngân */
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Lớp giao diện chữ & phụ kiện Noel */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Dây treo 8 phụ kiện Noel góc trên phải */
+    .garland-wrap {
+      position: absolute;
+      top: -4px;
+      right: 3%;
+      width: 50%;
+      max-width: 720px;
+      opacity: 0;
+      transform: translateY(-18px);
+      transition: opacity 1.3s ease, transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform-origin: top center;
+    }
+
+    .garland-wrap.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .garland-svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 4px 12px rgba(155, 225, 255, 0.28));
+    }
+
+    .garland-item {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: gentleSway 4.2s ease-in-out infinite alternate;
+    }
+
+    .garland-item:nth-child(even) {
+      animation-duration: 4.8s;
+      animation-delay: -1.4s;
+    }
+
+    .garland-item:nth-child(3n) {
+      animation-duration: 5.3s;
+      animation-delay: -2.2s;
+    }
+
+    @keyframes gentleSway {
+      from { transform: rotate(-4deg); }
+      to   { transform: rotate(4deg); }
+    }
+
+    /* Khối lời chúc chính bên phải */
+    .greeting-panel {
+      position: absolute;
+      right: 5%;
+      top: 19%;
+      width: 47%;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(15px);
+      filter: blur(7px);
+      transition:
+        opacity 1.3s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.3s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .merry-title {
+      font-family: "Great Vibes", "Dancing Script", "Brush Script MT", cursive;
+      font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+      font-weight: 400;
+      line-height: 1.08;
+      color: #f4faff;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 0 12px rgba(255, 255, 255, 0.72),
+        0 0 28px rgba(105, 210, 255, 0.55),
+        0 0 50px rgba(70, 175, 255, 0.32);
+      margin-bottom: 0.25rem;
+      align-self: center;
+      text-align: center;
+      width: 100%;
+    }
+
+    .sub-recipient {
+      font-size: clamp(0.88rem, 1.25vw, 1.15rem);
+      font-weight: 500;
+      color: rgba(232, 245, 255, 0.92);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      margin-top: 0.35rem;
+      margin-bottom: 0.15rem;
+      padding-left: 0.1rem;
+    }
+
+    .main-heading {
+      font-size: clamp(1.5rem, 3.1vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(180, 232, 255, 0.58),
+        0 3px 16px rgba(0, 0, 0, 0.45);
+      margin-bottom: 0.88rem;
+    }
+
+    .wish-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      font-size: clamp(0.85rem, 1.2vw, 1.1rem);
+      font-weight: 400;
+      line-height: 1.55;
+      color: rgba(238, 247, 255, 0.95);
+      text-shadow:
+        0 2px 10px rgba(4, 10, 26, 0.78),
+        0 0 14px rgba(125, 205, 255, 0.25);
+    }
+
+    /* Hàng 8 icon Noel pastel bên dưới lời chúc */
+    .icons-row {
+      margin-top: 1.35rem;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: clamp(10px, 1.5vw, 22px);
+      flex-wrap: nowrap;
+      padding-left: 0.15rem;
+    }
+
+    .icon-badge {
+      width: clamp(32px, 3.6vw, 48px);
+      height: clamp(32px, 3.6vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(10px) scale(0.82);
+      filter: drop-shadow(0 0 10px rgba(255, 195, 230, 0.35));
+      transition:
+        opacity 0.75s ease,
+        transform 0.75s cubic-bezier(0.2, 1.3, 0.35, 1);
+    }
+
+    .icon-badge.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .icon-badge svg {
+      width: 100%;
+      height: 100%;
+      animation: iconBob 3.4s ease-in-out infinite alternate;
+    }
+
+    .icon-badge:nth-child(2n) svg { animation-delay: -0.7s; }
+    .icon-badge:nth-child(3n) svg { animation-delay: -1.4s; }
+
+    @keyframes iconBob {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-4px); }
+    }
+
+    /* Viên pill lời chúc luân phiên dưới chân cây thông */
+    .floating-pill {
+      position: absolute;
+      left: 26%;
+      bottom: 11.5%;
+      transform: translate(-50%, 12px);
+      opacity: 0;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: linear-gradient(
+        135deg,
+        rgba(38, 72, 130, 0.65),
+        rgba(88, 128, 195, 0.42)
+      );
+      border: 1px solid rgba(205, 235, 255, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow:
+        0 0 22px rgba(135, 205, 255, 0.42),
+        0 6px 24px rgba(2, 8, 24, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-size: clamp(0.8rem, 1.08vw, 0.98rem);
+      font-weight: 500;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition:
+        opacity 0.9s ease,
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .floating-pill.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .floating-pill span {
+      display: inline-block;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .floating-pill span.swap {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    /* Giao diện dọc trên điện thoại */
+    @media (max-width: 820px) {
+      .garland-wrap {
+        width: 94%;
+        right: 3%;
+        top: -2px;
+      }
+
+      .greeting-panel {
+        left: 5%;
+        right: 5%;
+        width: 90%;
+        top: 52%;
+        align-items: center;
+        text-align: center;
+      }
+
+      .sub-recipient {
+        padding-left: 0;
+      }
+
+      .icons-row {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 0.95rem;
+      }
+
+      .floating-pill {
+        left: 50%;
+        bottom: 6%;
+        padding: 9px 18px;
+        font-size: 0.78rem;
+      }
+    }
+
+    #musicBtn {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        z-index: 9999;
+        padding: 12px 18px;
+        border-radius: 30px;
+        border: 1px solid gold;
+        background: linear-gradient(135deg, #751b46, #b52b66);
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 0 15px pink, 0 0 25px rgba(255,215,0,.3);
+        cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Nền cực quang mềm dự phòng -->
+  <div class="css-aurora"></div>
+
+  <!-- Canvas vẽ cảnh Giáng Sinh -->
+  <canvas id="scene"></canvas>
+
+  <div class="overlay" id="overlay">
+    <!-- Dây treo 8 phụ kiện Giáng Sinh phía trên bên phải -->
+    <div class="garland-wrap" id="garland">
+      <svg class="garland-svg" viewBox="0 0 760 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M -10 14 Q 100 56 205 26 Q 310 64 415 30 Q 520 68 635 28 Q 705 50 770 10"
+          stroke="rgba(225, 245, 255, 0.72)"
+          stroke-width="2"
+          fill="none"
+        />
+        <circle cx="95" cy="40" r="3" fill="#fff3b0" />
+        <circle cx="205" cy="26" r="2.6" fill="#ff9fd0" />
+        <circle cx="315" cy="48" r="3" fill="#9ff5ff" />
+        <circle cx="415" cy="30" r="2.6" fill="#fff3b0" />
+        <circle cx="525" cy="49" r="3" fill="#ff9fd0" />
+        <circle cx="635" cy="28" r="2.8" fill="#9ff5ff" />
+
+        <!-- 1. Mũ len hồng -->
+        <g class="garland-item" transform="translate(52, 22)">
+          <line x1="22" y1="-2" x2="22" y2="10" stroke="#e4f2ff" stroke-width="1.5" />
+          <circle cx="22" cy="11" r="5" fill="#ffe8f4" />
+          <path d="M8 38 C8 16 36 16 36 38 Z" fill="#f789b7" />
+          <rect x="4" y="34" width="36" height="10" rx="5" fill="#ffe6f1" />
+          <circle cx="15" cy="27" r="2" fill="#ffd1e6" />
+          <circle cx="28" cy="26" r="2" fill="#ffd1e6" />
+        </g>
+
+        <!-- 2. Găng tay xanh ngọc -->
+        <g class="garland-item" transform="translate(142, 34)">
+          <line x1="18" y1="-2" x2="18" y2="10" stroke="#e4f2ff" stroke-width="1.5" />
+          <rect x="8" y="10" width="20" height="8" rx="4" fill="#d9fff6" />
+          <path d="M9 17 L27 17 C29 30 28 40 18 42 C9 42 5 35 6 28 C1 27 0 21 5 20 C7 19 8 21 9 23 Z" fill="#63e2d3" />
+          <circle cx="18" cy="29" r="3" fill="#d9fff6" opacity="0.7" />
+        </g>
+
+        <!-- 3. Áo len tím hồng -->
+        <g class="garland-item" transform="translate(232, 32)">
+          <line x1="24" y1="-2" x2="24" y2="9" stroke="#e4f2ff" stroke-width="1.5" />
+          <path d="M12 10 L36 10 L46 24 L38 29 L34 21 L34 44 L14 44 L14 21 L10 29 L2 24 Z" fill="#b796ff" />
+          <rect x="14" y="22" width="20" height="6" fill="#ffd6ee" opacity="0.85" />
+          <rect x="14" y="38" width="20" height="6" rx="2" fill="#f0e8ff" />
+        </g>
+
+        <!-- 4. Tất đỏ hồng Noel -->
+        <g class="garland-item" transform="translate(328, 42)">
+          <line x1="18" y1="-2" x2="18" y2="8" stroke="#e4f2ff" stroke-width="1.5" />
+          <rect x="10" y="8" width="18" height="9" rx="4" fill="#fff0f6" />
+          <path d="M11 17 L26 17 L26 36 C26 43 18 45 8 44 C1 43 1 34 8 32 L11 31 Z" fill="#ff76a8" />
+          <circle cx="18" cy="26" r="2.2" fill="#ffe6f2" />
+        </g>
+
+        <!-- 5. Tất xanh hồng họa tiết -->
+        <g class="garland-item" transform="translate(415, 29)">
+          <line x1="18" y1="-2" x2="18" y2="8" stroke="#e4f2ff" stroke-width="1.5" />
+          <rect x="9" y="8" width="18" height="8" rx="3.5" fill="#e5faff" />
+          <path d="M10 16 L25 16 L25 35 C25 42 18 44 10 42 C3 41 2 33 10 31 Z" fill="#7ec9ff" />
+          <path d="M10 24 L25 24" stroke="#ffe5f3" stroke-width="3" />
+          <path d="M10 31 L25 31" stroke="#ff99c8" stroke-width="2.5" />
+        </g>
+
+        <!-- 6. Áo len xanh ngọc -->
+        <g class="garland-item" transform="translate(502, 42)">
+          <line x1="23" y1="-2" x2="23" y2="8" stroke="#e4f2ff" stroke-width="1.5" />
+          <path d="M12 9 L34 9 L44 22 L36 27 L32 19 L32 42 L14 42 L14 19 L10 27 L2 22 Z" fill="#5bd6d6" />
+          <path d="M14 23 L19 19 L23 24 L27 19 L32 23" stroke="#e8ffff" stroke-width="2" fill="none" />
+          <rect x="14" y="36" width="18" height="6" rx="2" fill="#e3fffc" />
+        </g>
+
+        <!-- 7. Găng tay tím pastel -->
+        <g class="garland-item" transform="translate(596, 30)">
+          <line x1="18" y1="-2" x2="18" y2="9" stroke="#e4f2ff" stroke-width="1.5" />
+          <rect x="8" y="9" width="19" height="7" rx="3.5" fill="#f7e8ff" />
+          <path d="M9 16 L26 16 C28 28 26 39 17 41 C9 40 6 33 7 27 C2 26 2 20 6 19 C8 19 9 20 9 22 Z" fill="#d996ff" />
+          <circle cx="18" cy="28" r="2.2" fill="#fff0fa" />
+        </g>
+
+        <!-- 8. Mũ len hồng nhỏ -->
+        <g class="garland-item" transform="translate(675, 22)">
+          <line x1="20" y1="-2" x2="20" y2="9" stroke="#e4f2ff" stroke-width="1.5" />
+          <circle cx="20" cy="10" r="4.5" fill="#fff3fb" />
+          <path d="M7 35 C7 15 33 15 33 35 Z" fill="#ffa1c9" />
+          <rect x="4" y="31" width="32" height="9" rx="4.5" fill="#e3f6ff" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Khối chữ chúc mừng Giáng Sinh bên phải -->
+    <div class="greeting-panel">
+      <h1 class="merry-title reveal-item" id="elTitle">Merry Christmas</h1>
+      <div class="sub-recipient reveal-item" id="elSub">you</div>
+      <div class="main-heading reveal-item" id="elHeading">Giáng Sinh An Lành!</div>
+
+      <div class="wish-lines">
+        <p class="reveal-item" id="elLine1">Mong mùa đông này, yêu thương và may mắn luôn bên bạn,</p>
+        <p class="reveal-item" id="elLine2">dù tương lai có ra sao, chỉ cần bình an là đủ.</p>
+        <p class="reveal-item" id="elLine3">Chúc bạn luôn mỉm cười, một mùa đông thật ấm áp.</p>
+      </div>
+
+      <!-- Dải 8 icon Giáng Sinh pastel bên dưới lời chúc -->
+      <div class="icons-row" id="iconsRow">
+        <!-- 1. Kẹo gậy nghiêng trái -->
+        <div class="icon-badge">
+          <svg viewBox="0 0 48 48">
+            <path d="M29 40 L21 18 C18 9 30 5 35 13 C37 16 35 19 32 20" stroke="#ffeef6" stroke-width="6" stroke-linecap="round" fill="none" />
+            <path d="M29 40 L21 18 C18 9 30 5 35 13" stroke="#ff76a8" stroke-width="6" stroke-dasharray="5 5" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+        <!-- 2. Kẹo gậy nghiêng phải -->
+        <div class="icon-badge">
+          <svg viewBox="0 0 48 48">
+            <path d="M19 40 L27 18 C30 9 18 5 13 13 C11 16 13 19 16 20" stroke="#ffeef6" stroke-width="6" stroke-linecap="round" fill="none" />
+            <path d="M19 40 L27 18 C30 9 18 5 13 13" stroke="#ff76a8" stroke-width="6" stroke-dasharray="5 5" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+        <!-- 3. Lá nhựa ruồi & quả berry -->
+        <div class="icon-badge">
+          <svg viewBox="0 0 48 48">
+            <path d="M24 26 C15 16 8 20 8 28 C14 31 19 33 24 26 Z" fill="#4ce0c6" />
+            <path d="M24 26 C33 16 40 20 40 28 C34 31 29 33 24 26 Z" fill="#5ce8d0" />
+            <path d="M24 24 C19 14 21 8 24 6 C27 8 29 14 24 24 Z" fill="#3ac9b5" />
+            <circle cx="24" cy="27" r="4.2" fill="#ff6b9e" />
+            <circle cx="19.5" cy="31.5" r="3.6" fill="#ff8db6" />
+            <circle cx="28.5" cy="31.5" r="3.6" fill="#ff8db6" />
+          </svg>
+        </div>
+        <!-- 4. Bông tuyết xanh băng -->
+        <div class="icon-badge">
+          <svg viewBox="0 0 48 48" stroke="#b9ecff" stroke-width="2.6" stroke-linecap="round">
+            <line x1="24" y1="6" x2="24" y2="42" />
+            <line x1="8" y1="15" x2="40" y2="33" />
+            <line x1="8" y1="33" x2="40" y2="15" />
+            <path d="M20 11 L24 15 L28 11 M20 37 L24 33 L28 37" fill="none" />
+            <path d="M12 19 L17 19 L16 14 M36 29 L31 29 L32 34" fill="none" />
+            <path d="M12 29 L17 29 L16 34 M36 19 L31 19 L32 14" fill="none" />
+          </svg>
+        </div>
+        <!-- 5. Chuông đôi hồng có nơ tím -->
+        <div class="icon-badge">
+          <svg viewBox="0 0 48 48">
+            <path d="M15 20 C12 20 8 27 8 33 L22 33 C22 27 19 20 15 20 Z" fill="#ffa3cc" />
+            <path d="M33 20 C29 20 26 27 26 33 L40 33 C40 27 36 20 33 20 Z" fill="#f586b8" />
+            <circle cx="15" cy="35" r="3" fill="#ffe5f2" />
+            <circle cx="33" cy="35" r="3" fill="#ffe5f2" />
+            <path d="M24 18 C17 12 14 17 21 20 Z" fill="#d9a6ff" />
+            <path d="M24 18 C31 12 34 17 27 20 Z" fill="#d9a6ff" />
+            <circle cx="24" cy="18" r="2.8" fill="#fff0fa" />
+          </svg>
+        </div>
+        <!-- 6. Cây thông nhỏ pastel hồng -->
+        <div class="icon-badge">
+          <svg viewBox="0 0 48 48">
+            <rect x="21" y="36" width="6" height="6" rx="1.5" fill="#9bc2ff" />
+            <polygon points="24,10 12,26 36,26" fill="#ff9cc8" />
+            <polygon points="24,20 10,37 38,37" fill="#ff7ab5" />
+            <circle cx="24" cy="9" r="3.4" fill="#fff5b8" />
+            <circle cx="21" cy="22" r="2" fill="#e8ffff" />
+            <circle cx="29" cy="29" r="2" fill="#fff3b0" />
+            <circle cx="18" cy="33" r="2" fill="#b7f4ff" />
+          </svg>
+        </div>
+        <!-- 7. Hộp quà mini xanh nơ hồng -->
+        <div class="icon-badge">
+          <svg viewBox="0 0 48 48">
+            <rect x="11" y="21" width="26" height="20" rx="3" fill="#95e5ff" />
+            <rect x="9" y="16" width="30" height="7" rx="2.5" fill="#c7f2ff" />
+            <rect x="21.5" y="16" width="5" height="25" fill="#ff82b8" />
+            <path d="M24 16 C18 8 13 12 19 16 Z" fill="#ff9bc7" />
+            <path d="M24 16 C30 8 35 12 29 16 Z" fill="#ff9bc7" />
+          </svg>
+        </div>
+        <!-- 8. Tất nhỏ xanh bạc hà -->
+        <div class="icon-badge">
+          <svg viewBox="0 0 48 48">
+            <rect x="17" y="10" width="16" height="7" rx="3" fill="#e8f7ff" />
+            <path d="M18 17 L32 17 L32 34 C32 40 25 42 15 41 C9 40 9 32 15 30 L18 29 Z" fill="#a8e8d8" />
+            <circle cx="25" cy="25" r="2.2" fill="#ff99c8" />
+            <circle cx="23" cy="33" r="2" fill="#fff3b0" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viên pill lời chúc luân phiên dưới chân cây thông -->
+    <div class="floating-pill" id="floatingPill">
+      <span id="pillText">Mong mọi điều ước của bạn sẽ thành hiện thực ✨</span>
+    </div>
+  </div>
+
+  <audio id="music" loop preload="auto">
+      <source src="noel.mp3" type="audio/mpeg">
+  </audio>
+
+  <button id="musicBtn" onclick="playNoel()">
+      🎵 Merry Christmas
+  </button>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ============================================================
+      // CẤU HÌNH DỄ SỬA
+      // ============================================================
+      var CONFIG = {
+        fallingName: "Kim Ngân",
+        nameParticleCount: 30,
+        snowCount: 160,
+        cycleDuration: 26.0,
+        treeBuildDuration: 6.2,
+        fadeOutStart: 23.6,
+        pillRotateInterval: 3.5,
+        pillMessages: [
+          "Mong mọi điều ước của bạn sẽ thành hiện thực ✨",
+          "Chúc niềm vui và hạnh phúc luôn ở bên bạn 💕",
+          "Năm mới an khang, vạn sự như ý 🍀",
+          "Chúc bạn một mùa Giáng Sinh thật ấm áp bên người thương 🎁"
+        ]
+      };
+
+      var TREE_PARTICLE_COUNT = 1400;
+      var SPIRAL_TRAIL_COUNT = 520;
+
+      // ============================================================
+      // KHỞI TẠO CANVAS AN TOÀN (ES5)
+      // ============================================================
+      var canvas = document.getElementById("scene");
+      var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+
+      var W = 0;
+      var H = 0;
+      var dpr = 1;
+      var isMobile = false;
+
+      var stars = [];
+      var snow = [];
+      var fallingNames = [];
+      var treeParticles = [];
+      var spiralNodes = [];
+      var mountains = [];
+
+      function getViewportSize() {
+        var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 720;
+        return {
+          w: Math.max(320, vw),
+          h: Math.max(240, vh)
+        };
+      }
+
+      function mulberry32(seed) {
+        return function () {
+          var t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function getTreeLayout() {
+        if (isMobile) {
+          return {
+            cx: W * 0.5,
+            baseY: H * 0.445,
+            height: H * 0.34,
+            baseRadius: Math.max(40, Math.min(W * 0.27, H * 0.145))
+          };
+        }
+        return {
+          cx: W * 0.26,
+          baseY: H * 0.745,
+          height: H * 0.57,
+          baseRadius: Math.max(60, Math.min(W * 0.145, H * 0.255))
+        };
+      }
+
+      function buildStars() {
+        stars = [];
+        var count = Math.floor((W * H) / 9200);
+        var total = Math.max(105, count);
+        for (var i = 0; i < total; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H * 0.68,
+            r: 0.6 + Math.random() * 1.65,
+            baseAlpha: 0.32 + Math.random() * 0.66,
+            speed: 0.8 + Math.random() * 2.2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function buildMountains() {
+        mountains = [];
+        var rand = mulberry32(20261225);
+        var horizon = isMobile ? H * 0.46 : H * 0.72;
+
+        var layers = [
+          {
+            baseY: horizon + H * 0.04,
+            peakMin: H * 0.07,
+            peakMax: H * 0.17,
+            segs: isMobile ? 7 : 12,
+            colorsLight: ["#1d437a", "#24508d", "#2c5ea3"],
+            colorsDark: ["#0d2042", "#112852", "#163366"]
+          },
+          {
+            baseY: horizon + H * 0.11,
+            peakMin: H * 0.04,
+            peakMax: H * 0.13,
+            segs: isMobile ? 8 : 14,
+            colorsLight: ["#193b70", "#224e8a", "#2f67ad"],
+            colorsDark: ["#0a1a36", "#0e2245", "#132e59"]
+          }
+        ];
+
+        for (var l = 0; l < layers.length; l++) {
+          var layer = layers[l];
+          var pts = [];
+          var step = W / layer.segs;
+          for (var i = 0; i <= layer.segs; i++) {
+            var x = i * step + (i === 0 || i === layer.segs ? 0 : (rand() - 0.5) * step * 0.45);
+            var valley = i % 2 === 0;
+            var y = valley
+              ? layer.baseY - rand() * layer.peakMin * 0.45
+              : layer.baseY - layer.peakMin - rand() * (layer.peakMax - layer.peakMin);
+            pts.push({ x: x, y: y });
+          }
+
+          var bottomY = H + 12;
+          for (var j = 0; j < layer.segs; j++) {
+            var p1 = pts[j];
+            var p2 = pts[j + 1];
+            var midX = (p1.x + p2.x) * 0.5 + (rand() - 0.5) * step * 0.35;
+            var ridgeY = Math.min(p1.y, p2.y) + Math.abs(p1.y - p2.y) * 0.3 + rand() * 14;
+            var footY = layer.baseY + H * 0.08 + rand() * (bottomY - layer.baseY) * 0.45;
+
+            var isRising = p2.y < p1.y;
+            var lightCol = layer.colorsLight[Math.floor(rand() * layer.colorsLight.length)];
+            var darkCol = layer.colorsDark[Math.floor(rand() * layer.colorsDark.length)];
+
+            mountains.push({
+              poly: [p1, { x: midX, y: footY }, { x: p1.x, y: bottomY }],
+              color: isRising ? darkCol : lightCol
+            });
+            mountains.push({
+              poly: [p1, p2, { x: midX, y: footY }],
+              color: isRising ? lightCol : darkCol
+            });
+            mountains.push({
+              poly: [p2, { x: p2.x, y: bottomY }, { x: midX, y: footY }],
+              color: darkCol
+            });
+            if (p2.y < layer.baseY - layer.peakMin * 0.8) {
+              mountains.push({
+                poly: [p1, { x: (p1.x + p2.x) * 0.52, y: ridgeY }, p2],
+                color: "rgba(115, 185, 255, 0.14)"
+              });
+            }
+          }
+        }
+      }
+
+      function buildSnow() {
+        snow = [];
+        for (var i = 0; i < CONFIG.snowCount; i++) {
+          var depth = Math.random();
+          snow.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 0.9 + depth * 2.8,
+            vy: 20 + depth * 52,
+            swayAmp: 12 + Math.random() * 28,
+            swaySpeed: 0.45 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.25 + depth * 0.68,
+            glow: depth > 0.72
+          });
+        }
+      }
+
+      function buildFallingNames() {
+        fallingNames = [];
+        var palette = [
+          "rgba(235, 248, 255, ",
+          "rgba(182, 232, 255, ",
+          "rgba(255, 214, 236, ",
+          "rgba(218, 234, 255, "
+        ];
+        for (var i = 0; i < CONFIG.nameParticleCount; i++) {
+          var depth = Math.random();
+          fallingNames.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vy: 24 + depth * 36,
+            swayAmp: 18 + Math.random() * 34,
+            swaySpeed: 0.35 + Math.random() * 0.75,
+            phase: Math.random() * Math.PI * 2,
+            size: Math.round(11 + depth * 5),
+            alpha: 0.42 + depth * 0.42,
+            rotAmp: 0.08 + Math.random() * 0.1,
+            colorPrefix: palette[i % palette.length]
+          });
+        }
+      }
+
+      function buildTree() {
+        treeParticles = [];
+        spiralNodes = [];
+        var colors = [
+          "#ffffff",
+          "#e6f6ff",
+          "#a8e4ff",
+          "#6cc8ff",
+          "#ffd9ef",
+          "#d8c6ff",
+          "#9cf7ff"
+        ];
+        var ornColors = ["#fff2c4", "#ff9fd0", "#7be8ff", "#d4b5ff"];
+
+        for (var i = 0; i < TREE_PARTICLE_COUNT; i++) {
+          var h = 1 - Math.sqrt(Math.random());
+          var tierWave = Math.sin(h * Math.PI * 6.5) * 0.085 * (1 - h);
+          var radialSpread = (0.28 + Math.pow(Math.random(), 0.48) * 0.72) * (1 - h) + tierWave;
+          var angle = Math.random() * Math.PI * 2;
+          var isOrnament = Math.random() < 0.085;
+
+          treeParticles.push({
+            h: h,
+            angle: angle,
+            rNorm: Math.max(0.015, radialSpread),
+            size: isOrnament ? 1.9 + Math.random() * 2.1 : 0.75 + Math.random() * 1.65,
+            color: isOrnament
+              ? ornColors[Math.floor(Math.random() * ornColors.length)]
+              : colors[Math.floor(Math.random() * colors.length)],
+            twinkleSpeed: 1.5 + Math.random() * 3.8,
+            phase: Math.random() * Math.PI * 2,
+            isOrnament: isOrnament
+          });
+        }
+
+        var turns = 5.5;
+        for (var j = 0; j < SPIRAL_TRAIL_COUNT; j++) {
+          var t = j / (SPIRAL_TRAIL_COUNT - 1);
+          var sh = t * 0.99;
+          var jitter = (Math.random() - 0.5) * 0.025;
+          spiralNodes.push({
+            h: sh,
+            angle: t * Math.PI * 2 * turns,
+            rNorm: (1 - sh) * 1.045 + jitter,
+            size: 1.2 + Math.random() * 2.0,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function resize() {
+        var sz = getViewportSize();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = sz.w;
+        H = sz.h;
+        isMobile = W <= 820;
+
+        if (canvas && ctx) {
+          canvas.width = Math.floor(W * dpr);
+          canvas.height = Math.floor(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        buildStars();
+        buildMountains();
+        buildSnow();
+        buildFallingNames();
+        buildTree();
+      }
+
+      // ============================================================
+      // CÁC HÀM VẼ TỪNG LỚP
+      // ============================================================
+      function drawSkyAndAurora(totalTime) {
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, "#040917");
+        skyGrad.addColorStop(0.32, "#071630");
+        skyGrad.addColorStop(0.62, "#0e2954");
+        skyGrad.addColorStop(0.84, "#132f5e");
+        skyGrad.addColorStop(1, "#09152d");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+
+        var bands = [
+          {
+            yRatio: isMobile ? 0.17 : 0.22,
+            amp: 26,
+            freq: 0.0024,
+            speed: 0.22,
+            height: H * 0.24,
+            colors: ["rgba(24, 240, 170, 0)", "rgba(38, 232, 168, 0.22)", "rgba(42, 180, 238, 0.11)", "rgba(120, 88, 255, 0)"]
+          },
+          {
+            yRatio: isMobile ? 0.12 : 0.15,
+            amp: 34,
+            freq: 0.0019,
+            speed: -0.17,
+            height: H * 0.21,
+            colors: ["rgba(40, 200, 220, 0)", "rgba(45, 225, 195, 0.18)", "rgba(130, 96, 255, 0.13)", "rgba(60, 90, 210, 0)"]
+          },
+          {
+            yRatio: isMobile ? 0.21 : 0.27,
+            amp: 20,
+            freq: 0.0031,
+            speed: 0.14,
+            height: H * 0.19,
+            colors: ["rgba(18, 210, 155, 0)", "rgba(65, 245, 190, 0.16)", "rgba(38, 165, 230, 0.09)", "rgba(20, 70, 160, 0)"]
+          }
+        ];
+
+        var cols = 40;
+        var step = W / cols;
+
+        for (var b = 0; b < bands.length; b++) {
+          var band = bands[b];
+          for (var i = 0; i <= cols; i++) {
+            var x = i * step;
+            var wave =
+              Math.sin(x * band.freq + totalTime * band.speed) * band.amp +
+              Math.sin(x * band.freq * 1.9 - totalTime * band.speed * 1.3) * (band.amp * 0.45);
+            var curtainTop = H * band.yRatio + wave - band.height * 0.52;
+            var curtainBot = H * band.yRatio + wave + band.height * 0.55;
+            var shimmer = 0.65 + 0.35 * Math.sin(x * 0.011 + totalTime * 0.85);
+
+            var g = ctx.createLinearGradient(x, curtainTop, x, curtainBot);
+            g.addColorStop(0, band.colors[0]);
+            g.addColorStop(0.32, band.colors[1]);
+            g.addColorStop(0.65, band.colors[2]);
+            g.addColorStop(1, band.colors[3]);
+
+            ctx.globalAlpha = shimmer;
+            ctx.fillStyle = g;
+            ctx.fillRect(x - step * 0.65, curtainTop, step * 1.45, curtainBot - curtainTop);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawStars(totalTime) {
+        ctx.save();
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          var twinkle = s.baseAlpha * (0.55 + 0.45 * Math.sin(totalTime * s.speed + s.phase));
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = "#f0f8ff";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawMountains() {
+        ctx.save();
+        for (var i = 0; i < mountains.length; i++) {
+          var m = mountains[i];
+          ctx.fillStyle = m.color;
+          ctx.beginPath();
+          ctx.moveTo(m.poly[0].x, m.poly[0].y);
+          ctx.lineTo(m.poly[1].x, m.poly[1].y);
+          ctx.lineTo(m.poly[2].x, m.poly[2].y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "rgba(130, 190, 255, 0.08)";
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+
+        var groundY = isMobile ? H * 0.455 : H * 0.74;
+        var g = ctx.createLinearGradient(0, groundY, 0, H);
+        g.addColorStop(0, "rgba(22, 54, 102, 0.52)");
+        g.addColorStop(0.45, "rgba(12, 30, 62, 0.85)");
+        g.addColorStop(1, "rgba(6, 14, 34, 0.98)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, groundY, W, H - groundY);
+        ctx.restore();
+      }
+
+      function drawGiftBox(x, y, w, h, d, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        ctx.fillStyle = "#f2f8ff";
+        ctx.beginPath();
+        ctx.moveTo(x, y - h);
+        ctx.lineTo(x + w * 0.5, y - h - d);
+        ctx.lineTo(x + w, y - h);
+        ctx.lineTo(x + w * 0.5, y - h + d);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#c9e2ff";
+        ctx.beginPath();
+        ctx.moveTo(x, y - h);
+        ctx.lineTo(x + w * 0.5, y - h + d);
+        ctx.lineTo(x + w * 0.5, y + d);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#95bce8";
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.5, y - h + d);
+        ctx.lineTo(x + w, y - h);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w * 0.5, y + d);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.94)";
+        ctx.lineWidth = Math.max(1.5, w * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.25, y - h + d * 0.5);
+        ctx.lineTo(x + w * 0.25, y + d * 0.5);
+        ctx.moveTo(x + w * 0.75, y - h + d * 0.5);
+        ctx.lineTo(x + w * 0.75, y + d * 0.5);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawTreeStar(sx, sy, size, starAlpha, totalTime) {
+        if (starAlpha <= 0.01) return;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.translate(sx, sy);
+
+        var pulse = 0.88 + 0.16 * Math.sin(totalTime * 4.2);
+        var haloR = Math.max(2, size * 4.6 * pulse);
+
+        var halo = ctx.createRadialGradient(0, 0, 1, 0, 0, haloR);
+        halo.addColorStop(0, "rgba(255, 255, 255, " + (0.95 * starAlpha) + ")");
+        halo.addColorStop(0.22, "rgba(205, 238, 255, " + (0.65 * starAlpha) + ")");
+        halo.addColorStop(0.55, "rgba(120, 205, 255, " + (0.22 * starAlpha) + ")");
+        halo.addColorStop(1, "rgba(60, 150, 255, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(235, 248, 255, " + (0.85 * starAlpha) + ")";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-size * 2.9 * pulse, 0);
+        ctx.lineTo(size * 2.9 * pulse, 0);
+        ctx.moveTo(0, -size * 2.9 * pulse);
+        ctx.lineTo(0, size * 2.9 * pulse);
+        ctx.stroke();
+
+        ctx.rotate(Math.sin(totalTime * 1.1) * 0.06);
+        ctx.fillStyle = "rgba(255, 255, 255, " + (0.98 * starAlpha) + ")";
+        ctx.beginPath();
+        for (var i = 0; i < 10; i++) {
+          var rad = i % 2 === 0 ? size * 1.15 * pulse : size * 0.45 * pulse;
+          var ang = (i * Math.PI) / 5 - Math.PI / 2;
+          var px = Math.cos(ang) * rad;
+          var py = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawChristmasTree(totalTime, cycleTime, loopFadeOut) {
+        var layout = getTreeLayout();
+        var cx = layout.cx;
+        var baseY = layout.baseY;
+        var height = layout.height;
+        var baseRadius = layout.baseRadius;
+
+        var rawBuild = Math.min(1, cycleTime / CONFIG.treeBuildDuration);
+        var revealH = Math.pow(rawBuild, 0.88) * 1.06;
+
+        var runnerH = revealH;
+        if (cycleTime > CONFIG.treeBuildDuration) {
+          var post = (cycleTime - CONFIG.treeBuildDuration) % 3.4;
+          runnerH = (post / 3.4) * 1.18;
+        }
+
+        var giftAlpha = Math.max(0.85, Math.min(1, cycleTime / 1.0)) * loopFadeOut;
+        var rot = totalTime * 0.24;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        var poolRadX = Math.max(10, baseRadius * 1.55);
+        var poolRadY = Math.max(4, baseRadius * 0.34);
+        ctx.translate(cx, baseY + 8);
+        ctx.scale(1, poolRadY / poolRadX);
+        var poolGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, poolRadX);
+        poolGrad.addColorStop(0, "rgba(185, 228, 255, " + (0.46 * giftAlpha) + ")");
+        poolGrad.addColorStop(0.45, "rgba(92, 168, 255, " + (0.22 * giftAlpha) + ")");
+        poolGrad.addColorStop(1, "rgba(20, 60, 140, 0)");
+        ctx.fillStyle = poolGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, poolRadX, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        var treeGlowAlpha = Math.max(0.22, Math.min(1, rawBuild * 1.2)) * loopFadeOut;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        var bodyR = Math.max(10, height * 0.65);
+        var bodyInner = Math.max(1, baseRadius * 0.1);
+        var bodyGrad = ctx.createRadialGradient(
+          cx,
+          baseY - height * 0.42,
+          bodyInner,
+          cx,
+          baseY - height * 0.42,
+          bodyR
+        );
+        bodyGrad.addColorStop(0, "rgba(110, 192, 255, " + (0.22 * treeGlowAlpha) + ")");
+        bodyGrad.addColorStop(0.55, "rgba(60, 130, 235, " + (0.09 * treeGlowAlpha) + ")");
+        bodyGrad.addColorStop(1, "rgba(0, 40, 110, 0)");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.arc(cx, baseY - height * 0.42, bodyR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        var sUnit = Math.min(baseRadius * 0.25, 34);
+        drawGiftBox(cx - sUnit * 1.55, baseY + 6, sUnit * 1.15, sUnit * 0.72, sUnit * 0.24, giftAlpha);
+        drawGiftBox(cx - sUnit * 0.42, baseY + 12, sUnit * 1.48, sUnit * 0.92, sUnit * 0.3, giftAlpha);
+        drawGiftBox(cx + sUnit * 0.88, baseY + 5, sUnit * 0.95, sUnit * 0.6, sUnit * 0.2, giftAlpha);
+
+        var fov = 560;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        for (var i = 0; i < treeParticles.length; i++) {
+          var p = treeParticles[i];
+          if (p.h > revealH) continue;
+
+          var edgeFade = Math.min(1, (revealH - p.h) / 0.14);
+          var ang = p.angle + rot;
+          var r = p.rNorm * baseRadius;
+          var x3 = Math.cos(ang) * r;
+          var z3 = Math.sin(ang) * r;
+          var scale = fov / (fov + z3);
+          var sx = cx + x3 * scale;
+          var sy = baseY - p.h * height + z3 * 0.085 * scale;
+
+          var waveDist = Math.abs(p.h - runnerH);
+          var waveBoost = waveDist < 0.09 ? (1 - waveDist / 0.09) * 0.95 : 0;
+
+          var twinkle = 0.5 + 0.5 * Math.sin(totalTime * p.twinkleSpeed + p.phase);
+          var alpha =
+            Math.min(1, (0.35 + twinkle * 0.65 + waveBoost) * edgeFade) *
+            (z3 < 0 ? 0.95 : 0.52) *
+            loopFadeOut;
+
+          var rad = Math.max(0.5, p.size * scale * (1 + waveBoost * 0.45));
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (p.isOrnament || waveBoost > 0.45) {
+            ctx.globalAlpha = alpha * 0.34;
+            ctx.beginPath();
+            ctx.arc(sx, sy, rad * 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.lineCap = "round";
+        var prevX = null;
+        var prevY = null;
+
+        for (var j = 0; j < spiralNodes.length; j++) {
+          var n = spiralNodes[j];
+          if (n.h > revealH) break;
+
+          var sang = n.angle + rot * 0.95;
+          var sr = n.rNorm * baseRadius;
+          var sx3 = Math.cos(sang) * sr;
+          var sz3 = Math.sin(sang) * sr;
+          var sscale = fov / (fov + sz3);
+          var ssx = cx + sx3 * sscale;
+          var ssy = baseY - n.h * height + sz3 * 0.085 * sscale;
+
+          var distBehindHead = runnerH - n.h;
+          var isInPulse = distBehindHead >= 0 && distBehindHead < 0.24;
+          var pulseStrength = isInPulse ? Math.pow(1 - distBehindHead / 0.24, 1.45) : 0;
+
+          var frontFactor = sz3 < 0 ? 1 : 0.42;
+          var baseRibbonAlpha = (0.28 + pulseStrength * 0.72) * frontFactor * loopFadeOut;
+
+          if (prevX !== null && sz3 < baseRadius * 0.35) {
+            ctx.strokeStyle =
+              pulseStrength > 0.15
+                ? "rgba(215, 244, 255, " + (baseRibbonAlpha * 0.62) + ")"
+                : "rgba(120, 200, 255, " + (baseRibbonAlpha * 0.34) + ")";
+            ctx.lineWidth = (1.3 + pulseStrength * 3.1) * sscale;
+            ctx.beginPath();
+            ctx.moveTo(prevX, prevY);
+            ctx.lineTo(ssx, ssy);
+            ctx.stroke();
+          }
+
+          var dotR = Math.max(0.6, (n.size + pulseStrength * 2.4) * sscale);
+          ctx.fillStyle = pulseStrength > 0.25 ? "#ffffff" : "#bcebff";
+          ctx.globalAlpha = Math.min(1, baseRibbonAlpha * 1.15);
+          ctx.beginPath();
+          ctx.arc(ssx, ssy, dotR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (distBehindHead >= 0 && distBehindHead < 0.015) {
+            var headR = Math.max(2, 22 * sscale);
+            var headGrad = ctx.createRadialGradient(ssx, ssy, 1, ssx, ssy, headR);
+            headGrad.addColorStop(0, "rgba(255, 255, 255, " + (0.95 * loopFadeOut) + ")");
+            headGrad.addColorStop(0.35, "rgba(150, 228, 255, " + (0.58 * loopFadeOut) + ")");
+            headGrad.addColorStop(1, "rgba(60, 160, 255, 0)");
+            ctx.fillStyle = headGrad;
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.arc(ssx, ssy, headR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          prevX = ssx;
+          prevY = ssy;
+        }
+        ctx.restore();
+
+        var starReveal = Math.max(0, Math.min(1, (revealH - 0.9) / 0.14));
+        var starSize = isMobile ? 16 : 22;
+        drawTreeStar(cx, baseY - height - 4, starSize, starReveal * loopFadeOut, totalTime);
+      }
+
+      function drawSnowAndNames(dt, totalTime) {
+        ctx.save();
+        for (var i = 0; i < snow.length; i++) {
+          var f = snow[i];
+          f.y += f.vy * dt;
+          var xDraw = f.x + Math.sin(totalTime * f.swaySpeed + f.phase) * f.swayAmp;
+
+          if (f.y > H + 12) {
+            f.y = -12;
+            f.x = Math.random() * W;
+          }
+
+          if (f.glow) {
+            var gr = Math.max(1.2, f.r * 2.2);
+            var g = ctx.createRadialGradient(xDraw, f.y, 0.2, xDraw, f.y, gr);
+            g.addColorStop(0, "rgba(255, 255, 255, " + f.alpha + ")");
+            g.addColorStop(1, "rgba(180, 225, 255, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(xDraw, f.y, gr, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.globalAlpha = f.alpha;
+            ctx.fillStyle = "#f2f8ff";
+            ctx.beginPath();
+            ctx.arc(xDraw, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (var j = 0; j < fallingNames.length; j++) {
+          var n = fallingNames[j];
+          n.y += n.vy * dt;
+          var nxDraw = n.x + Math.sin(totalTime * n.swaySpeed + n.phase) * n.swayAmp;
+          var rot = Math.sin(totalTime * n.swaySpeed * 0.9 + n.phase) * n.rotAmp;
+
+          if (n.y > H + 28) {
+            n.y = -28;
+            n.x = Math.random() * W;
+          }
+
+          var twinkle = 0.78 + 0.22 * Math.sin(totalTime * 1.9 + n.phase);
+          var alpha = n.alpha * twinkle;
+
+          ctx.save();
+          ctx.translate(nxDraw, n.y);
+          ctx.rotate(rot);
+          ctx.font = "600 " + n.size + "px \"Dancing Script\", \"Be Vietnam Pro\", cursive";
+          ctx.shadowColor = "rgba(155, 224, 255, 0.75)";
+          ctx.shadowBlur = 9;
+          ctx.fillStyle = n.colorPrefix + alpha.toFixed(3) + ")";
+          ctx.fillText(CONFIG.fallingName, 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // HIỂN THỊ CHỮ, ICON & VIÊN PILL LỜI CHÚC THEO THỜI GIAN
+      // ============================================================
+      var garlandEl = document.getElementById("garland");
+      var elTitle = document.getElementById("elTitle");
+      var elSub = document.getElementById("elSub");
+      var elHeading = document.getElementById("elHeading");
+      var elLine1 = document.getElementById("elLine1");
+      var elLine2 = document.getElementById("elLine2");
+      var elLine3 = document.getElementById("elLine3");
+      var iconBadges = Array.prototype.slice.call(document.querySelectorAll(".icon-badge"));
+      var floatingPill = document.getElementById("floatingPill");
+      var pillText = document.getElementById("pillText");
+
+      var currentPillIdx = 0;
+      var pillTimer = 0;
+
+      function setVisible(el, flag) {
+        if (!el) return;
+        if (flag) el.classList.add("visible");
+        else el.classList.remove("visible");
+      }
+
+      function updateTextChoreography(cycleTime, dt) {
+        var fadingOut = cycleTime >= CONFIG.fadeOutStart;
+
+        setVisible(garlandEl, !fadingOut && cycleTime >= 0.8);
+        setVisible(elTitle, !fadingOut && cycleTime >= 2.2);
+        setVisible(elSub, !fadingOut && cycleTime >= 3.5);
+        setVisible(elHeading, !fadingOut && cycleTime >= 3.8);
+        setVisible(elLine1, !fadingOut && cycleTime >= 5.2);
+        setVisible(elLine2, !fadingOut && cycleTime >= 6.5);
+        setVisible(elLine3, !fadingOut && cycleTime >= 7.8);
+
+        for (var i = 0; i < iconBadges.length; i++) {
+          setVisible(iconBadges[i], !fadingOut && cycleTime >= 8.6 + i * 0.14);
+        }
+
+        var showPill = !fadingOut && cycleTime >= 9.6;
+        setVisible(floatingPill, showPill);
+
+        if (showPill) {
+          pillTimer += dt;
+          if (pillTimer >= CONFIG.pillRotateInterval) {
+            pillTimer = 0;
+            pillText.classList.add("swap");
+            setTimeout(function () {
+              currentPillIdx = (currentPillIdx + 1) % CONFIG.pillMessages.length;
+              pillText.textContent = CONFIG.pillMessages[currentPillIdx];
+              pillText.classList.remove("swap");
+            }, 340);
+          }
+        }
+      }
+
+      // ============================================================
+      // VÒNG LẶP CHÍNH
+      // ============================================================
+      var totalTime = 0;
+      var cycleTime = 0;
+      var lastStamp = (window.performance && performance.now) ? performance.now() : Date.now();
+      var started = false;
+
+      function frame(now) {
+        try {
+          var cur = typeof now === "number" ? now : ((window.performance && performance.now) ? performance.now() : Date.now());
+          var dt = Math.min(Math.max((cur - lastStamp) / 1000, 0), 0.05);
+          lastStamp = cur;
+
+          var sz = getViewportSize();
+          if (W === 0 || H === 0 || Math.abs(sz.w - W) > 4 || Math.abs(sz.h - H) > 4) {
+            resize();
+          }
+
+          totalTime += dt;
+          cycleTime += dt;
+
+          if (cycleTime >= CONFIG.cycleDuration) {
+            cycleTime = 0;
+            pillTimer = 0;
+            currentPillIdx = 0;
+            if (pillText) {
+              pillText.textContent = CONFIG.pillMessages[0];
+            }
+          }
+
+          var loopFadeOut = 1;
+          if (cycleTime >= CONFIG.fadeOutStart) {
+            var t = (cycleTime - CONFIG.fadeOutStart) / (CONFIG.cycleDuration - CONFIG.fadeOutStart);
+            loopFadeOut = Math.max(0, 1 - t);
+          }
+
+          if (ctx && W > 0 && H > 0) {
+            drawSkyAndAurora(totalTime);
+            drawStars(totalTime);
+            drawMountains();
+            drawChristmasTree(totalTime, cycleTime, loopFadeOut);
+            drawSnowAndNames(dt, totalTime);
+          }
+
+          updateTextChoreography(cycleTime, dt);
+        } catch (err) {
+          // Bỏ qua lỗi bất ngờ để không dừng vòng lặp
+        }
+
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(frame);
+        } else {
+          setTimeout(frame, 16);
+        }
+      }
+
+      function init() {
+        if (started) return;
+        started = true;
+        resize();
+        window.addEventListener("resize", resize);
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(frame);
+        } else {
+          setTimeout(frame, 16);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+        setTimeout(init, 200);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <script>
+    async function playNoel() {
+        const music = document.getElementById("music");
+        const btn = document.getElementById("musicBtn");
+
+        if (music.paused) {
+            try {
+                await music.play();
+                btn.innerHTML = "🔇 Tắt nhạc";
+            } catch (error) {
+                btn.innerHTML = "🎵 Nhấn để phát nhạc";
+            }
+        } else {
+            music.pause();
+            btn.innerHTML = "🎵 Merry Christmas";
+        }
+    }
+  </script>
+</body>
+</html>
